@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="cart3r-icon.png">
+<link rel="apple-touch-icon" href="cart3r-icon.png">
+<title>CART3R ZERO</title>
+
+<style>
+:root {
+  --red:#ff2020;
+  --bg:#080808;
+  --panel:#151515;
+  --text:#eeeeee;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:monospace;
+}
+header {
+  padding:22px 18px;
+  border-bottom:1px solid #401010;
+  background:#101010;
+}
+.logo {
+  color:var(--red);
+  font-size:25px;
+  font-weight:bold;
+  letter-spacing:3px;
+}
+.subtitle {
+  color:#777;
+  font-size:10px;
+  margin-top:5px;
+  letter-spacing:2px;
+}
+.status {
+  color:#ff4444;
+  font-size:11px;
+  margin-top:12px;
+}
+nav {
+  display:flex;
+  overflow-x:auto;
+  gap:8px;
+  padding:12px;
+  background:#101010;
+}
+nav button {white-space:nowrap}
+button {
+  background:#210909;
+  color:#ff5555;
+  border:1px solid #852020;
+  padding:12px;
+  border-radius:5px;
+  font-family:monospace;
+  cursor:pointer;
+}
+button:active {background:#661010}
+main {padding:14px;max-width:850px;margin:auto}
+.panel {
+  display:none;
+  background:var(--panel);
+  border:1px solid #392020;
+  border-radius:8px;
+  padding:16px;
+  margin-bottom:14px;
+}
+.panel.active {display:block}
+h2 {color:var(--red);font-size:17px;margin-top:0}
+h3 {font-size:13px;color:#ddd}
+p,.small {color:#aaa;font-size:12px;line-height:1.6}
+.output {
+  background:#050505;
+  border:1px solid #333;
+  color:#00e676;
+  padding:12px;
+  border-radius:5px;
+  overflow-wrap:anywhere;
+  min-height:40px;
+  font-size:12px;
+  margin:10px 0;
+  white-space:pre-wrap;
+}
+input {
+  width:100%;
+  padding:12px;
+  background:#080808;
+  color:white;
+  border:1px solid #555;
+  border-radius:5px;
+  margin:7px 0;
+  font-family:monospace;
+}
+.action {margin:5px 3px 5px 0}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.tile {
+  background:#101010;
+  padding:12px;
+  border:1px solid #333;
+  border-radius:6px;
+}
+.tile strong {color:var(--red);font-size:12px}
+.tile div {color:#aaa;font-size:11px;margin-top:6px}
+video {
+  width:100%;
+  border-radius:6px;
+  background:#000;
+  margin-top:10px;
+}
+footer {
+  text-align:center;
+  color:#555;
+  font-size:10px;
+  padding:25px;
+}
+hr {border:0;border-top:1px solid #333;margin:18px 0}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">CART3R ZERO</div>
+  <div class="subtitle">ULTIMATE EDITION // RED SYSTEM</div>
+  <div class="status">● WEB SYSTEM ONLINE</div>
+</header>
+
+<nav>
+  <button onclick="show('home')">HOME</button>
+  <button onclick="show('device')">DEVICE</button>
+  <button onclick="show('network')">NETWORK</button>
+  <button onclick="show('scanner')">SCANNER</button>
+  <button onclick="show('security')">SECURITY</button>
+  <button onclick="show('tools')">TOOLS</button>
+</nav>
+
+<main>
+
+<section id="home" class="panel active">
+<h2>CONTROL CENTER</h2>
+<p>Willkommen bei CART3R ZERO. Wähle ein Modul.</p>
+<div class="grid">
+  <div class="tile"><strong>01 / DEVICE</strong><div>Browser- und Geräteinformationen</div></div>
+  <div class="tile"><strong>02 / NETWORK</strong><div>Verbindungsstatus und HTTPS-Test</div></div>
+  <div class="tile"><strong>03 / SCANNER</strong><div>QR- und Barcode-Multi-Scanner</div></div>
+  <div class="tile"><strong>04 / SECURITY</strong><div>Lokale Sicherheitswerkzeuge</div></div>
+</div>
+<hr>
+<h3>SYSTEM INFORMATION</h3>
+<div class="output" id="clock">SYSTEM TIME</div>
+<div class="output" id="online">NETWORK STATUS</div>
+</section>
+
+<section id="device" class="panel">
+<h2>DEVICE INFORMATION</h2>
+<p>Informationen, die dein Browser freiwillig bereitstellt.</p>
+<button class="action" onclick="deviceInfo()">SCAN DEVICE</button>
+<div class="output" id="deviceout">Warte auf Abfrage...</div>
+<button class="action" onclick="getLocation()">GET LOCATION</button>
+<div class="output" id="locationout">Standort noch nicht abgefragt.</div>
+<p class="small">Der Standort wird nur nach deiner Browser-Freigabe abgefragt.</p>
+</section>
+
+<section id="network" class="panel">
+<h2>NETWORK CENTER</h2>
+<button class="action" onclick="networkInfo()">CHECK CONNECTION</button>
+<div class="output" id="networkout">Noch keine Abfrage.</div>
+<hr>
+<h3>HTTPS CONNECTIVITY TEST</h3>
+<button class="action" onclick="connectionTest()">START TEST</button>
+<div class="output" id="testout">Bereit.</div>
+<p class="small">Prüft nur die Erreichbarkeit eines öffentlichen HTTPS-Dienstes.</p>
+</section>
+
+<section id="scanner" class="panel">
+<h2>MULTI SCANNER</h2>
+<p>QR-Codes und Barcodes erkennen. Kamera-Freigabe erforderlich.</p>
+<button class="action" onclick="startScanner()">START SCANNER</button>
+<button class="action" onclick="stopScanner()">STOP SCANNER</button>
+<video id="video" playsinline muted></video>
+<div class="output" id="scanout">SCANNER STANDBY.</div>
+</section>
+
+<section id="security" class="panel">
+<h2>SECURITY TOOLS</h2>
+<h3>PASSWORD STRENGTH CHECK</h3>
+<input id="password" type="password" placeholder="Test-Passwort eingeben">
+<button class="action" onclick="checkPassword()">ANALYZE</button>
+<div class="output" id="passwordout">Bereit.</div>
+<p class="small">Nur lokal. Bitte kein echtes Passwort eingeben.</p>
+<hr>
+<h3>SHA-256 HASH GENERATOR</h3>
+<input id="hashinput" placeholder="Text zum Hashen">
+<button class="action" onclick="makeHash()">GENERATE HASH</button>
+<div class="output" id="hashout">Warte auf Eingabe.</div>
+</section>
+
+<section id="tools" class="panel">
+<h2>UTILITY TOOLS</h2>
+<h3>SECURE RANDOM TOKEN</h3>
+<button class="action" onclick="generateToken()">GENERATE TOKEN</button>
+<div class="output" id="tokenout">Bereit.</div>
+<hr>
+<h3>BROWSER API SUPPORT</h3>
+<button class="action" onclick="checkAPIs()">CHECK APIs</button>
+<div class="output" id="apiout">Noch nicht geprüft.</div>
+<hr>
+<h3>LOCAL TERMINAL</h3>
+<input id="command" placeholder="help eingeben">
+<button class="action" onclick="terminal()">EXECUTE</button>
+<div class="output" id="terminalout">CART3R ZERO TERMINAL READY</div>
+</section>
+
+</main>
+
+<footer>
+CART3R ZERO // ULTIMATE RED<br>
+BROWSER-BASED SYSTEM // NO ROOT // NO EXTERNAL APP
+</footer>
+
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  if(id !== 'scanner') stopScanner();
+}
+
+function deviceInfo() {
+  document.getElementById('deviceout').textContent =
+    'USER AGENT: '+navigator.userAgent+
+    '\nPLATFORM: '+(navigator.platform||'Nicht verfügbar')+
+    '\nLANGUAGE: '+navigator.language+
+    '\nCOOKIES: '+navigator.cookieEnabled+
+    '\nSCREEN: '+screen.width+' x '+screen.height+
+    '\nONLINE: '+navigator.onLine;
+}
+
+function networkInfo() {
+  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  document.getElementById('networkout').textContent =
+    'ONLINE: '+navigator.onLine+
+    '\nCONNECTION TYPE: '+(c?.type||'Nicht verfügbar')+
+    '\nEFFECTIVE TYPE: '+(c?.effectiveType||'Nicht verfügbar')+
+    '\nDOWNLINK: '+(c?.downlink??'Nicht verfügbar')+
+    '\nDATA SAVER: '+(c?.saveData??'Nicht verfügbar');
+}
+
+function getLocation() {
+  const out=document.getElementById('locationout');
+
+  if(!navigator.geolocation) {
+    out.textContent='Geolocation wird nicht unterstützt.';
+    return;
+  }
+
+  out.textContent='Standortfreigabe wird angefragt...';
+
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      out.textContent=
+        'LATITUDE: '+pos.coords.latitude+
+        '\nLONGITUDE: '+pos.coords.longitude+
+        '\nACCURACY: '+Math.round(pos.coords.accuracy)+' m';
+    },
+    err=>out.textContent='Standort nicht verfügbar: '+err.message,
+    {enableHighAccuracy:true,timeout:10000}
+  );
+}
+
+async function connectionTest() {
+  const out=document.getElementById('testout');
+  out.textContent='Teste HTTPS-Verbindung...';
+  const start=performance.now();
+
+  try {
+    await fetch('https://www.google.com/generate_204',{
+      mode:'no-cors',
+      cache:'no-store'
+    });
+
+    out.textContent=
+      'HTTPS REQUEST SENT\nTIME: '+
+      Math.round(performance.now()-start)+
+      ' ms\nAntwortinhalt ist browserbedingt nicht lesbar.';
+  } catch(e) {
+    out.textContent='Verbindung fehlgeschlagen: '+e.message;
+  }
+}
+
+/* CART3R ZERO MULTI SCANNER */
+
+let scannerControls = null;
+let codeReader = null;
+
+async function startScanner() {
+  const video=document.getElementById('video');
+  const out=document.getElementById('scanout');
+
+  if(scannerControls) {
+    out.textContent='SCANNER ALREADY ACTIVE';
+    return;
+  }
+
+  if(!window.ZXing) {
+    out.textContent='ZXing nicht geladen. Internet prüfen.';
+    return;
+  }
+
+  if(!navigator.mediaDevices?.getUserMedia) {
+    out.textContent='Kamera nicht verfügbar. HTTPS erforderlich.';
+    return;
+  }
+
+  try {
+    out.textContent='CAMERA INITIALIZING...';
+
+    codeReader=new ZXing.BrowserMultiFormatReader();
+
+    scannerControls=await codeReader.decodeFromVideoDevice(
+      undefined,
+      video,
+      (result,error)=>{
+        if(result) {
+          out.textContent=
+            'CODE DETECTED!\n'+
+            'FORMAT: '+result.getBarcodeFormat()+
+            '\nDATA: '+result.getText();
+        }
+      }
+    );
+
+    out.textContent='SCANNER ONLINE // SEARCHING...';
+
+  } catch(error) {
+    out.textContent='ERROR: '+error.message;
+    scannerControls=null;
+  }
+}
+
+function stopScanner() {
+  if(scannerControls) {
+    scannerControls.stop();
+    scannerControls=null;
+  }
+
+  if(codeReader) {
+    codeReader.reset();
+    codeReader=null;
+  }
+
+  const video=document.getElementById('video');
+  video.pause();
+  video.srcObject=null;
+
+  document.getElementById('scanout').textContent='SCANNER STOPPED.';
+}
+
+function checkPassword() {
+  const p=document.getElementById('password').value;
+  let score=0;
+
+  if(p.length>=12) score++;
+  if(/[a-z]/.test(p)&&/[A-Z]/.test(p)) score++;
+  if(/[0-9]/.test(p)) score++;
+  if(/[^a-zA-Z0-9]/.test(p)) score++;
+
+  const levels=['SEHR SCHWACH','SCHWACH','MITTEL','GUT','STARK'];
+
+  document.getElementById('passwordout').textContent=
+    'RESULT: '+levels[score]+
+    '\nLÄNGE: '+p.length+
+    '\nKRITERIEN: '+score+'/4';
+}
+
+async function makeHash() {
+  const input=document.getElementById('hashinput').value;
+
+  if(!crypto.subtle) {
+    document.getElementById('hashout').textContent=
+      'Web Crypto nicht verfügbar. HTTPS erforderlich.';
+    return;
+  }
+
+  const data=new TextEncoder().encode(input);
+  const hash=await crypto.subtle.digest('SHA-256',data);
+
+  document.getElementById('hashout').textContent=
+    Array.from(new Uint8Array(hash))
+      .map(b=>b.toString(16).padStart(2,'0'))
+      .join('');
+}
+
+function generateToken() {
+  const bytes=new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+
+  document.getElementById('tokenout').textContent=
+    Array.from(bytes)
+      .map(b=>b.toString(16).padStart(2,'0'))
+      .join('');
+}
+
+function checkAPIs() {
+  const apis=[
+    'Geolocation: '+!!navigator.geolocation,
+    'Camera API: '+!!navigator.mediaDevices?.getUserMedia,
+    'ZXing library: '+!!window.ZXing,
+    'Web Crypto: '+!!crypto.subtle,
+    'Clipboard: '+!!navigator.clipboard,
+    'Vibration: '+!!navigator.vibrate,
+    'Bluetooth API: '+'bluetooth' in navigator,
+    'NFC API: '+'NDEFReader' in window
+  ];
+
+  document.getElementById('apiout').textContent=apis.join('\n');
+}
+
+function terminal() {
+  const cmd=document.getElementById('command').value.trim().toLowerCase();
+  const out=document.getElementById('terminalout');
+
+  const commands={
+    help:'AVAILABLE: help, date, time, device, network, clear, status',
+    date:new Date().toLocaleDateString(),
+    time:new Date().toLocaleTimeString(),
+    device:navigator.userAgent,
+    network:'ONLINE: '+navigator.onLine,
+    status:'CART3R ZERO WEB SYSTEM OPERATIONAL',
+    clear:''
+  };
+
+  out.textContent=commands[cmd]??'Unbekannter Befehl. Tippe help.';
+}
+
+function updateClock() {
+  document.getElementById('clock').textContent=new Date().toLocaleString();
+
+  document.getElementById('online').textContent=
+    navigator.onLine?'● NETWORK ONLINE':'● NETWORK OFFLINE';
+}
+
+window.addEventListener('beforeunload',stopScanner);
+
+setInterval(updateClock,1000);
+updateClock();
+</script>
+
+</body>
+</html>
